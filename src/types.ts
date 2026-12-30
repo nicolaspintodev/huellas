@@ -21,10 +21,12 @@ export type PostPublic = {
   urlPath: string
   petName: string | null
   description: string | null
+  rewardText: string | null
+  resolutionNote: string | null
   happenedAt: number
   expiresAt: number
-  neighborhood: string | null
-  addressHint: string | null
+  createdAt: number
+  updatedAt: number
   size: string
   pattern: string
   coatLength: string
@@ -33,25 +35,17 @@ export type PostPublic = {
   collar: string
   collarColor: string | null
   behavior: string
-  custody: string | null
-  latPublic: number
-  lngPublic: number
-  radiusMeters: number
-  contactWhatsapp: string | null
-  notifyEmail: string | null
-  searchText: string
-  resolvedAt: number | null
-  createdAt: number
-  updatedAt: number
-  distanceBand: string | null
+  colors: { primary: string | null; secondary: string[] }
   breeds: { slug: string; name: string }[]
-  colors: { color: string; isPrimary: boolean }[]
-  photos: PhotoRef[]
-  isOwner: boolean
-}
-
-export type PostPublicDetail = PostPublic & {
-  isOwner: false
+  neighborhood: string | null
+  addressHint: string | null
+  lat: number
+  lng: number
+  radiusMeters: number
+  custody: string | null
+  thumbnails: string[]
+  photoCount: number
+  distanceBand: string | null
 }
 
 export type OwnerPrivateData = {
@@ -66,6 +60,11 @@ export type PostOwnerView = PostPublic & {
   owner: OwnerPrivateData
   photos: PhotoRef[]
   ownerReviewMessage?: string
+}
+
+export type PostPublicDetail = PostPublic & {
+  isOwner: false
+  photos: PhotoRef[]
 }
 
 export type ApiError = {

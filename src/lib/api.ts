@@ -18,7 +18,7 @@ async function apiFetch(
 ): Promise<Response> {
   const headers: HeadersInit = {
     'X-Huellas-Request': '1',
-    ...(init?.headers || {}),
+    ...init?.headers,
   }
 
   const res = await fetch(`${API_BASE}${input}`, {
