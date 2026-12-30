@@ -4,7 +4,7 @@ const http = require('http')
 
 const config = require('./config')
 const { openDb, closeDb } = require('./db')
-const { seedBreeds } = require('./data/breeds-seed')
+const { seedBreeds } = require('./lib/breeds-seed')
 const { buildApp } = require('./app')
 
 const db = openDb(config.dataDir)
