@@ -1,0 +1,49 @@
+{
+  "name": "huellas",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Web mobile-first para encontrar perros perdidos más rápido que en Facebook.",
+  "license": "MIT",
+  "author": "Nicolas Pinto",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "lint": "oxlint .",
+    "test": "node --test",
+    "check:public": "node scripts/check-public-safety.mjs",
+    "backup": "node scripts/backup-db.js"
+  },
+  "dependencies": {
+    "lucide-react": "^0.460.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "react-router-dom": "^7.1.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.0.0",
+    "@types/bcryptjs": "^2.4.6",
+    "@types/leaflet": "^1.9.16",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^4.3.0",
+    "leaflet": "^1.9.4",
+    "tailwindcss": "^4.0.0",
+    "typescript": "^5.7.0",
+    "vite": "^6.0.0"
+  },
+  "oxlint": {
+    "ignore": [
+      "dist",
+      "node_modules",
+      "server",
+      "data",
+      "uploads",
+      "backups",
+      "coverage"
+    ]
+  }
+}
