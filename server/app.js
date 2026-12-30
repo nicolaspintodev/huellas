@@ -39,8 +39,25 @@ function buildApp({ db, config }) {
   const { buildAuthRoutes } = require('./routes/auth')
   const { buildMetaRoutes } = require('./routes/meta')
 
+  // Rutas de la Etapa 2
+  const { buildPostsRoutes } = require('./routes/posts')
+  const { buildAlertsRoutes } = require('./routes/alerts')
+
+  // Rutas de la Etapa 3 (OpenGraph dinámico)
+  const { buildOgRoutes } = require('./routes/og')
+
   app.use('/api/auth', buildAuthRoutes({ db, config, rateLimit: require('./middleware/rateLimit').rateLimit }))
   app.use('/api/meta', buildMetaRoutes({ db, config }))
+  app.use('/api/posts', buildPostsRoutes({ db, config }))
+  app.use('/api/posts', buildAlertsRoutes({ db, config }))
+  app.use(buildOgRoutes({ db, config }))
+
+  if (process.env.NODE_ENV !== 'production') {
+    app.use(
+      '/uploads',
+      express.static(config.uploadsDir, { immutable: true, maxAge: 2592000 })
+    )
+  }
 
   // Health check simple
   app.get('/healthz', (req, res) => {

@@ -4,11 +4,12 @@ import {
   HomePage,
   PostListPlaceholder,
   PostDetailPlaceholder,
-  CreatePlaceholder,
   MyPostsPlaceholder,
   AccountPlaceholder,
   NotFoundPage,
 } from './pages/placeholders'
+import { CreateLostPage } from './pages/CreateLostPage'
+import { CreateReportPage } from './pages/CreateReportPage'
 
 export const router = createBrowserRouter([
   {
@@ -20,14 +21,8 @@ export const router = createBrowserRouter([
       { path: 'reportes', element: <PostListPlaceholder kind="seen,found" /> },
       { path: 'aviso/:id', element: <PostDetailPlaceholder /> },
       { path: 'reporte/:id', element: <PostDetailPlaceholder /> },
-      {
-        path: 'publicar/perdido',
-        element: <CreatePlaceholder kind="lost" />,
-      },
-      {
-        path: 'publicar/reporte',
-        element: <CreatePlaceholder kind="report" />,
-      },
+      { path: 'publicar/perdido', element: <CreateLostPage /> },
+      { path: 'publicar/reporte', element: <CreateReportPage /> },
       { path: 'mis-publicaciones', element: <MyPostsPlaceholder /> },
       { path: 'cuenta', element: <AccountPlaceholder /> },
       {
