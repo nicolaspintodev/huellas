@@ -5,7 +5,7 @@ const fs = require('fs')
 const os = require('os')
 const path = require('path')
 const { openDb, closeDb } = require('../../db')
-const { seedBreeds } = require('../../data/breeds-seed')
+const { seedBreeds } = require('../../lib/breeds-seed')
 const { buildApp } = require('../../app')
 const baseConfig = require('../../config')
 
