@@ -15,13 +15,6 @@ function escapeHtml(text) {
     .replace(/'/g, '&#039;')
 }
 
-function ogImageUrl(config, thumbFilename) {
-  if (thumbFilename) {
-    return config.publicBaseUrl || `http://${'x'}` // se sobrescribe en handler con req.get('host')
-  }
-  return config.publicBaseUrl || '/og-default.png'
-}
-
 function buildOgRoutes({ db, config }) {
   const router = express.Router()
 
@@ -37,7 +30,7 @@ function buildOgRoutes({ db, config }) {
     }
   }
 
-  function injectOgTags(html, title, ogImage, ogUrl) {
+  function injectOgTags(html, title, ogImage, ogUrl, description) {
     const headClose = '</head>'
     const ogBlock = [
       `<title>${escapeHtml(title)}</title>`,
@@ -45,6 +38,7 @@ function buildOgRoutes({ db, config }) {
       `<meta property="og:type" content="website">`,
       `<meta property="og:image" content="${escapeHtml(ogImage)}">`,
       `<meta property="og:url" content="${escapeHtml(ogUrl)}">`,
+      `<meta property="og:description" content="${escapeHtml(description)}">`,
       `<meta name="twitter:card" content="summary_large_image">`,
       `<link rel="canonical" href="${escapeHtml(ogUrl)}">`,
     ].join('\n')
@@ -94,6 +88,11 @@ function buildOgRoutes({ db, config }) {
         return
       }
 
+      const firstPhoto = db.prepare(
+        'SELECT thumb_filename FROM post_photos WHERE post_id = ? ORDER BY position ASC LIMIT 1'
+      ).get(postId)
+      const thumbFilename = firstPhoto ? firstPhoto.thumb_filename : null
+
       const title =
         row.kind === 'lost'
           ? 'Perdido: ' + (row.pet_name ? row.pet_name : 'Perro perdido')
@@ -101,10 +100,19 @@ function buildOgRoutes({ db, config }) {
           ? 'Perro visto en la calle'
           : 'Perro en resguardo'
 
-      const ogImage = ogImageFor(row.kind, row.id, row.thumb_filename, req)
+      const description =
+        (row.kind === 'lost'
+          ? 'Perdido: ' + (row.pet_name ? row.pet_name : 'un perro')
+          : row.kind === 'seen'
+          ? 'Vi un perro en la calle'
+          : 'Un perro en resguardo') +
+        (row.neighborhood ? ' en ' + escapeHtml(row.neighborhood) : '') +
+        '. Link: ' + escapeHtml(ogUrlFor(row.kind, row.id, req))
+
+      const ogImage = ogImageFor(row.kind, row.id, thumbFilename, req)
       const ogUrl = ogUrlFor(row.kind, row.id, req)
 
-      res.status(200).send(injectOgTags(html, title, ogImage, ogUrl))
+      res.status(200).send(injectOgTags(html, title, ogImage, ogUrl, description))
     } catch (err) {
       return sendRouteError(res, err)
     }
