@@ -2,7 +2,6 @@ import { createBrowserRouter } from 'react-router-dom'
 import { Layout } from './components/Layout'
 import {
   HomePage,
-  PostListPlaceholder,
   MyPostsPlaceholder,
   AccountPlaceholder,
   NotFoundPage,
@@ -10,6 +9,7 @@ import {
 import { CreateLostPage } from './pages/CreateLostPage'
 import { CreateReportPage } from './pages/CreateReportPage'
 import { PostDetailPage } from './pages/PostDetailPage'
+import { PostListPage } from './pages/PostListPage'
 
 export const router = createBrowserRouter([
   {
@@ -17,8 +17,8 @@ export const router = createBrowserRouter([
     element: <Layout />,
     children: [
       { index: true, element: <HomePage /> },
-      { path: 'avisos', element: <PostListPlaceholder kind="lost" /> },
-      { path: 'reportes', element: <PostListPlaceholder kind="seen,found" /> },
+      { path: 'avisos', element: <PostListPage kind="lost" /> },
+      { path: 'reportes', element: <PostListPage kind="seen,found" /> },
       { path: 'aviso/:id', element: <PostDetailPage /> },
       { path: 'reporte/:id', element: <PostDetailPage /> },
       { path: 'publicar/perdido', element: <CreateLostPage /> },
