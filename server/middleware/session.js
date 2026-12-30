@@ -70,7 +70,7 @@ function ensureSession(db) {
           'INSERT INTO users (email, password_hash, whatsapp_phone, is_blocked, created_at) VALUES (NULL, NULL, NULL, 0, ?)'
         )
         .run(now)
-      const userId = info.lastInsertRowid
+      const userId = Number(info.lastInsertRowid)
       db.prepare(
         'INSERT INTO sessions (token_hash, user_id, expires_at, created_at, last_seen_at) VALUES (?, ?, ?, ?, ?)'
       ).run(tokenHash, userId, expiresAt, now, now)

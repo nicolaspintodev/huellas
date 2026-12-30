@@ -1,6 +1,10 @@
 'use strict'
 
 const express = require('express')
+const { geocode } = require('../lib/geocode')
+const { rateLimit } = require('../middleware/rateLimit')
+const { requireSession } = require('../middleware/auth')
+const { BusinessError } = require('../lib/errors')
 
 function buildMetaRoutes({ db, config }) {
   const router = express.Router()
@@ -64,6 +68,54 @@ function buildMetaRoutes({ db, config }) {
       maxPhotosPerPost: 4,
     })
   })
+
+  // GET /api/meta/geocode?q=
+  router.get(
+    '/geocode',
+    rateLimit({ windowMs: 60 * 1000, max: 20, keyFn: (r) => r.ip || 'unknown' }),
+    (req, res, next) => {
+      const q = (req.query.q || '').trim()
+      if (q.length < 3 || q.length > 140) {
+        const err = new BusinessError(400, 'VALIDATION_ERROR', 'Ingresá una dirección válida.', { q: 'La dirección debe tener entre 3 y 140 caracteres.' })
+        return next(err)
+      }
+      try {
+        const result = geocode({ config, q })
+        result.then((data) => {
+          res.status(200).json({ results: data })
+        }).catch((err) => {
+          next(new BusinessError(503, 'GEOCODE_UNAVAILABLE', 'No se pudo geocodificar la dirección. Intentá de nuevo.'))
+        })
+      } catch (err) {
+        next(new BusinessError(503, 'GEOCODE_UNAVAILABLE', 'No se pudo geocodificar la dirección. Intentá de nuevo.'))
+      }
+    }
+  )
+
+  // POST /api/meta/geocode/reverse
+  router.post(
+    '/geocode/reverse',
+    requireSession,
+    rateLimit({ windowMs: 60 * 1000, max: 20, keyFn: (r) => r.ip || 'unknown' }),
+    express.json({ limit: '64kb' }),
+    (req, res, next) => {
+      const { lat, lng } = req.body || {}
+      if (typeof lat !== 'number' || typeof lng !== 'number' || !Number.isFinite(lat) || !Number.isFinite(lng)) {
+        const err = new BusinessError(400, 'VALIDATION_ERROR', 'Coordenadas inválidas.', { lat: 'Coordenada inválida', lng: 'Coordenada inválida' })
+        return next(err)
+      }
+      try {
+        const result = geocode({ config, lat, lng })
+        result.then((data) => {
+          res.status(200).json({ result: data })
+        }).catch((err) => {
+          next(new BusinessError(503, 'GEOCODE_UNAVAILABLE', 'No se pudo obtener la ubicación. Intentá de nuevo.'))
+        })
+      } catch (err) {
+        next(new BusinessError(503, 'GEOCODE_UNAVAILABLE', 'No se pudo obtener la ubicación. Intentá de nuevo.'))
+      }
+    }
+  )
 
   return router
 }
