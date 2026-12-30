@@ -1,0 +1,11 @@
+name: test-ci
+
+on:
+  push:
+    branches: [chore/ci-workflow]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "hola"
